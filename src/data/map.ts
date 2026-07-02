@@ -1,21 +1,4 @@
-export interface RoadData {
-  id: string
-  name?: string
-  /** 'ew'（東西）| 'ns'（南北） */
-  axis: 'ew' | 'ns'
-  /** ew なら z 座標、ns なら x 座標 */
-  at: number
-  /** 道路の始点と終点（ew なら x 範囲、ns なら z 範囲） */
-  from: number
-  to: number
-  width: number
-}
-
-export interface DistrictLabel {
-  id: string
-  name: string
-  position: [number, number] // [x, z]
-}
+import type { DistrictLabel, RoadData } from '../types'
 
 export const ROADS: RoadData[] = [
   { id: 'koshu', name: '甲州街道', axis: 'ew', at: 7.5, from: -20, to: 20, width: 1.3 },

@@ -1,5 +1,5 @@
-import { FLOORS, LINES } from '../data/shinjuku'
-import { activeLineId, useExplorerStore } from '../store'
+import { STATION_ORDER, STATIONS } from '../data/stations'
+import { activeLineId, useExplorerStore, useStation } from '../store'
 import type { RailLineData } from '../types'
 
 const OPERATOR_GROUPS: { operator: RailLineData['operator']; label: string }[] = [
@@ -10,12 +10,17 @@ const OPERATOR_GROUPS: { operator: RailLineData['operator']; label: string }[] =
 ]
 
 export function Overlay() {
+  const station = useStation()
+  const stationId = useExplorerStore((s) => s.stationId)
+  const setStation = useExplorerStore((s) => s.setStation)
   const hoveredLineId = useExplorerStore((s) => s.hoveredLineId)
   const selectedLineId = useExplorerStore((s) => s.selectedLineId)
   const focusedFloorId = useExplorerStore((s) => s.focusedFloorId)
   const setHovered = useExplorerStore((s) => s.setHovered)
   const toggleSelected = useExplorerStore((s) => s.toggleSelected)
   const toggleFocusedFloor = useExplorerStore((s) => s.toggleFocusedFloor)
+
+  const { floors: FLOORS, lines: LINES } = station
 
   const activeId = activeLineId({ hoveredLineId, selectedLineId })
   const activeLine = LINES.find((l) => l.id === activeId) ?? null
@@ -29,8 +34,20 @@ export function Overlay() {
   return (
     <div className="overlay">
       <div className="panel title-panel">
-        <h1>シン・新宿駅</h1>
-        <div className="sub">3D DUNGEON EXPLORER — SHINJUKU STATION</div>
+        <h1>{station.title}</h1>
+        <div className="sub">{station.subtitle}</div>
+        <div className="station-tabs">
+          {STATION_ORDER.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className={'station-tab' + (id === stationId ? ' active' : '')}
+              onClick={() => setStation(id)}
+            >
+              {STATIONS[id].title}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="panel legend">

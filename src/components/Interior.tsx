@@ -14,21 +14,15 @@ import {
   Quaternion,
   Vector3,
 } from 'three'
-import {
-  CORRIDORS,
-  ESCALATORS,
-  GATES,
-  PILLAR_ROWS,
-  PLAZAS,
-  type CorridorData,
-  type GateData,
-  type PlazaData,
-} from '../data/interior'
-import { FLOORS } from '../data/shinjuku'
-import { effectiveFloorId, hasFocus, useExplorerStore } from '../store'
-import type { Floor } from '../types'
-
-const floorById = new Map<string, Floor>(FLOORS.map((f) => [f.id, f]))
+import { effectiveFloorId, hasFocus, useExplorerStore, useStation } from '../store'
+import type {
+  CorridorData,
+  EscalatorData,
+  Floor,
+  GateData,
+  PillarRow,
+  PlazaData,
+} from '../types'
 
 const dummy = new Object3D()
 const UP = new Vector3(0, 1, 0)
@@ -44,10 +38,10 @@ function useFloorDimmed(floorId: string): boolean {
 // ---- 通路 ----
 // 階層ごとの減光が必要なため、floorId ごとにマテリアルを共有する
 
-function useCorridorMaterialsByFloor() {
+function useCorridorMaterialsByFloor(floors: Floor[]) {
   const materials = useMemo(() => {
     const map = new Map<string, { slab: MeshPhysicalMaterial; edge: LineBasicMaterial }>()
-    for (const floor of FLOORS) {
+    for (const floor of floors) {
       map.set(floor.id, {
         slab: new MeshPhysicalMaterial({
           color: '#9fd8ff',
@@ -60,7 +54,7 @@ function useCorridorMaterialsByFloor() {
       })
     }
     return map
-  }, [])
+  }, [floors])
 
   useEffect(
     () => () => {
@@ -82,7 +76,12 @@ function Corridor({
   size,
   slabMaterial,
   edgeMaterial,
-}: CorridorData & { slabMaterial: MeshPhysicalMaterial; edgeMaterial: LineBasicMaterial }) {
+  floorById,
+}: CorridorData & {
+  slabMaterial: MeshPhysicalMaterial
+  edgeMaterial: LineBasicMaterial
+  floorById: Map<string, Floor>
+}) {
   const floor = floorById.get(floorId)!
 
   const edgesGeometry = useMemo(() => {
@@ -117,11 +116,19 @@ function Corridor({
   )
 }
 
-function Corridors() {
-  const materialsByFloor = useCorridorMaterialsByFloor()
+function Corridors({
+  corridors,
+  floors,
+  floorById,
+}: {
+  corridors: CorridorData[]
+  floors: Floor[]
+  floorById: Map<string, Floor>
+}) {
+  const materialsByFloor = useCorridorMaterialsByFloor(floors)
   return (
     <group>
-      {CORRIDORS.map((corridor) => {
+      {corridors.map((corridor) => {
         const mats = materialsByFloor.get(corridor.floorId)!
         return (
           <Corridor
@@ -129,6 +136,7 @@ function Corridors() {
             {...corridor}
             slabMaterial={mats.slab}
             edgeMaterial={mats.edge}
+            floorById={floorById}
           />
         )
       })}
@@ -166,7 +174,8 @@ function Gate({
   count,
   rotationY = 0,
   color,
-}: GateData) {
+  floorById,
+}: GateData & { floorById: Map<string, Floor> }) {
   const material = useGateMaterial(color)
   const floor = floorById.get(floorId)!
   const groupRef = useRef<Group>(null!)
@@ -199,11 +208,11 @@ function Gate({
   )
 }
 
-function Gates() {
+function Gates({ gates, floorById }: { gates: GateData[]; floorById: Map<string, Floor> }) {
   return (
     <group>
-      {GATES.map((gate) => (
-        <Gate key={gate.id} {...gate} />
+      {gates.map((gate) => (
+        <Gate key={gate.id} {...gate} floorById={floorById} />
       ))}
     </group>
   )
@@ -212,10 +221,10 @@ function Gates() {
 // ---- 駅前広場 ----
 // 階層ごとの減光が必要なため、floorId ごとにマテリアルを共有する（corridors と同様）
 
-function usePlazaMaterialsByFloor() {
+function usePlazaMaterialsByFloor(floors: Floor[]) {
   const materials = useMemo(() => {
     const map = new Map<string, { slab: MeshPhysicalMaterial; edge: LineBasicMaterial }>()
-    for (const floor of FLOORS) {
+    for (const floor of floors) {
       map.set(floor.id, {
         slab: new MeshPhysicalMaterial({
           color: '#ffd9a0',
@@ -229,7 +238,7 @@ function usePlazaMaterialsByFloor() {
       })
     }
     return map
-  }, [])
+  }, [floors])
 
   useEffect(
     () => () => {
@@ -251,7 +260,12 @@ function Plaza({
   size,
   slabMaterial,
   edgeMaterial,
-}: PlazaData & { slabMaterial: MeshPhysicalMaterial; edgeMaterial: LineBasicMaterial }) {
+  floorById,
+}: PlazaData & {
+  slabMaterial: MeshPhysicalMaterial
+  edgeMaterial: LineBasicMaterial
+  floorById: Map<string, Floor>
+}) {
   const floor = floorById.get(floorId)!
 
   const edgesGeometry = useMemo(() => {
@@ -284,14 +298,28 @@ function Plaza({
   )
 }
 
-function Plazas() {
-  const materialsByFloor = usePlazaMaterialsByFloor()
+function Plazas({
+  plazas,
+  floors,
+  floorById,
+}: {
+  plazas: PlazaData[]
+  floors: Floor[]
+  floorById: Map<string, Floor>
+}) {
+  const materialsByFloor = usePlazaMaterialsByFloor(floors)
   return (
     <group>
-      {PLAZAS.map((plaza) => {
+      {plazas.map((plaza) => {
         const mats = materialsByFloor.get(plaza.floorId)!
         return (
-          <Plaza key={plaza.id} {...plaza} slabMaterial={mats.slab} edgeMaterial={mats.edge} />
+          <Plaza
+            key={plaza.id}
+            {...plaza}
+            slabMaterial={mats.slab}
+            edgeMaterial={mats.edge}
+            floorById={floorById}
+          />
         )
       })}
     </group>
@@ -307,10 +335,16 @@ interface PillarInstance {
   height: number
 }
 
-function Pillars() {
+function Pillars({
+  pillarRows,
+  floorById,
+}: {
+  pillarRows: PillarRow[]
+  floorById: Map<string, Floor>
+}) {
   const instances = useMemo<PillarInstance[]>(() => {
     const list: PillarInstance[] = []
-    for (const row of PILLAR_ROWS) {
+    for (const row of pillarRows) {
       const floor = floorById.get(row.floorId)!
       const bottomY = floor.y + 0.11
       const topY = row.topY - 0.11
@@ -321,7 +355,7 @@ function Pillars() {
       }
     }
     return list
-  }, [])
+  }, [pillarRows, floorById])
 
   const material = useMemo(
     () =>
@@ -372,7 +406,7 @@ interface EscalatorItem {
   quaternion: [number, number, number, number]
 }
 
-function Escalators() {
+function Escalators({ escalators }: { escalators: EscalatorData[] }) {
   const material = useMemo(
     () =>
       new MeshStandardMaterial({
@@ -394,7 +428,7 @@ function Escalators() {
 
   const items = useMemo<EscalatorItem[]>(
     () =>
-      ESCALATORS.map(({ id, from, to }) => {
+      escalators.map(({ id, from, to }) => {
         const start = new Vector3(...from)
         const end = new Vector3(...to)
         const mid = start.clone().lerp(end, 0.5)
@@ -408,7 +442,7 @@ function Escalators() {
           quaternion: [quaternion.x, quaternion.y, quaternion.z, quaternion.w],
         }
       }),
-    [],
+    [escalators],
   )
 
   return (
@@ -424,13 +458,19 @@ function Escalators() {
 }
 
 export function Interior() {
+  const station = useStation()
+  const floorById = useMemo(
+    () => new Map<string, Floor>(station.floors.map((f) => [f.id, f])),
+    [station.floors],
+  )
+
   return (
     <group>
-      <Corridors />
-      <Gates />
-      <Plazas />
-      <Pillars />
-      <Escalators />
+      <Corridors corridors={station.corridors} floors={station.floors} floorById={floorById} />
+      <Gates gates={station.gates} floorById={floorById} />
+      <Plazas plazas={station.plazas} floors={station.floors} floorById={floorById} />
+      <Pillars pillarRows={station.pillarRows} floorById={floorById} />
+      <Escalators escalators={station.escalators} />
     </group>
   )
 }

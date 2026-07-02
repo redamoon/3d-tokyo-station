@@ -1,10 +1,11 @@
-import { SHAFTS } from '../data/shinjuku'
+import { useStation } from '../store'
 
 /** 階層間をつなぐ縦シャフト（エスカレーター・EV相当）。空間のつながりを示す装飾。 */
 export function Shafts() {
+  const station = useStation()
   return (
     <group>
-      {SHAFTS.map((shaft, i) => {
+      {station.shafts.map((shaft, i) => {
         const height = shaft.topY - shaft.bottomY
         const centerY = (shaft.topY + shaft.bottomY) / 2
         return (

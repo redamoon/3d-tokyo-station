@@ -27,7 +27,7 @@ pnpm build
 
 Cloudflare Workers（静的アセット）にデプロイしています。
 
-- 公開URL: https://3d-tokyo-station.yuuki60824.workers.dev
+- 公開URL: https://3d-tokyo-station.redamoon.dev
 - 設定: `wrangler.jsonc`（`dist/` を配信、SPAフォールバック有効）
 
 ```bash

@@ -76,6 +76,39 @@ body {
   letter-spacing: 0.22em;
 }
 
+.station-tabs {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.station-tab {
+  padding: 4px 10px;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background 0.15s;
+}
+
+.station-tab:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.station-tab.active {
+  color: #ffffff;
+  border-color: #6ea8ff;
+  background: rgba(110, 168, 255, 0.14);
+}
+
 /* ---------- 路線凡例 ---------- */
 
 .legend {

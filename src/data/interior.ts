@@ -2,55 +2,7 @@
 // 座標系: +X = 東, -X = 西, +Z = 南, -Z = 北, Y = 高さ（1 ≈ 10m）。
 // スラブ厚 0.22（上面 = floor.y + 0.11）。
 
-export interface CorridorData {
-  id: string
-  name?: string
-  floorId: string
-  /** [x, z] 中心 */
-  position: [number, number]
-  /** [幅x, 奥行z] */
-  size: [number, number]
-}
-
-export interface GateData {
-  id: string
-  name: string
-  floorId: string
-  position: [number, number]
-  /** ゲート機の台数 */
-  count: number
-  /** 列の向き（デフォルト0 = X方向に並ぶ） */
-  rotationY?: number
-  /** 発光色（事業者ごと） */
-  color: string
-}
-
-export interface PlazaData {
-  id: string
-  name: string
-  floorId: string
-  /** [x, z] 中心 */
-  position: [number, number]
-  /** [幅x, 奥行z] */
-  size: [number, number]
-}
-
-export interface PillarRow {
-  id: string
-  /** 柱が立つ下側の階 */
-  floorId: string
-  /** 柱の上端が届く階のy（上の階の底面まで） */
-  topY: number
-  positions: [number, number][]
-}
-
-export interface EscalatorData {
-  id: string
-  /** 下端 [x, y, z] */
-  from: [number, number, number]
-  /** 上端 */
-  to: [number, number, number]
-}
+import type { CorridorData, EscalatorData, GateData, PillarRow, PlazaData } from '../types'
 
 export const CORRIDORS: CorridorData[] = [
   { id: 'east-west-passage', name: '東西自由通路', floorId: 'f1', position: [1.5, -1], size: [7, 2] },

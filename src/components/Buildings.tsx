@@ -13,8 +13,7 @@ import {
   type LineBasicMaterial,
 } from 'three'
 import type { BuildingData } from '../types'
-import { BUILDINGS } from '../data/buildings'
-import { hasFocus, useExplorerStore } from '../store'
+import { hasFocus, useExplorerStore, useStation } from '../store'
 
 const BODY_OPACITY = 0.88
 const BODY_EMISSIVE = 0.32
@@ -173,9 +172,10 @@ function Building({ building }: { building: BuildingData }) {
 }
 
 export function Buildings() {
+  const station = useStation()
   return (
     <>
-      {BUILDINGS.map((building) => (
+      {station.buildings.map((building) => (
         <Building key={building.id} building={building} />
       ))}
     </>

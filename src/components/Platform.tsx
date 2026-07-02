@@ -3,18 +3,19 @@ import { useFrame } from '@react-three/fiber'
 import { easing } from 'maath'
 import type { MeshStandardMaterial } from 'three'
 import type { PlatformData } from '../types'
-import { lineById } from '../data/shinjuku'
-import { activeLineId, useExplorerStore } from '../store'
+import { activeLineId, useExplorerStore, useStation } from '../store'
 
 export function Platform({ platform }: { platform: PlatformData }) {
   const matRef = useRef<MeshStandardMaterial>(null!)
-  const color = lineById(platform.lineId)?.color ?? '#ffffff'
+  const station = useStation()
+  const line = station.lines.find((l) => l.id === platform.lineId)
+  const color = line?.color ?? '#ffffff'
 
   useFrame((_, dt) => {
     const s = useExplorerStore.getState()
     const active = activeLineId(s)
     const isActive = active === platform.lineId
-    const floorId = lineById(platform.lineId)?.floorId
+    const floorId = line?.floorId
     const onFocusedFloor =
       active === null && s.focusedFloorId !== null && floorId === s.focusedFloorId
     const dimmed =

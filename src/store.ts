@@ -1,7 +1,9 @@
 import { create } from 'zustand'
-import { lineById } from './data/shinjuku'
+import { STATIONS, type StationId } from './data/stations'
+import type { StationData } from './types'
 
 interface ExplorerState {
+  stationId: StationId
   hoveredLineId: string | null
   selectedLineId: string | null
   focusedFloorId: string | null
@@ -10,9 +12,12 @@ interface ExplorerState {
   toggleFocusedFloor: (id: string) => void
   /** 背景クリックなどでの全解除（路線固定・階層フォーカス） */
   clearFocus: () => void
+  /** 駅切替。ホバー/固定/階層フォーカスをリセットしてから駅を変更 */
+  setStation: (id: StationId) => void
 }
 
 export const useExplorerStore = create<ExplorerState>((set) => ({
+  stationId: 'shinjuku',
   hoveredLineId: null,
   selectedLineId: null,
   focusedFloorId: null,
@@ -22,11 +27,23 @@ export const useExplorerStore = create<ExplorerState>((set) => ({
   toggleFocusedFloor: (id) =>
     set((s) => ({ focusedFloorId: s.focusedFloorId === id ? null : id })),
   clearFocus: () => set({ selectedLineId: null, focusedFloorId: null }),
+  setStation: (id) =>
+    set({
+      hoveredLineId: null,
+      selectedLineId: null,
+      focusedFloorId: null,
+      stationId: id,
+    }),
 }))
+
+/** 現在選択中の駅データを返すフック */
+export function useStation(): StationData {
+  return useExplorerStore((s) => STATIONS[s.stationId])
+}
 
 type FocusSlice = Pick<
   ExplorerState,
-  'hoveredLineId' | 'selectedLineId' | 'focusedFloorId'
+  'hoveredLineId' | 'selectedLineId' | 'focusedFloorId' | 'stationId'
 >
 
 /** ホバー優先でアクティブな路線IDを返す */
@@ -42,7 +59,9 @@ export function activeLineId(
  */
 export function effectiveFloorId(s: FocusSlice): string | null {
   const line = activeLineId(s)
-  if (line !== null) return lineById(line)?.floorId ?? null
+  if (line !== null) {
+    return STATIONS[s.stationId].lines.find((l) => l.id === line)?.floorId ?? null
+  }
   return s.focusedFloorId
 }
 

@@ -2,6 +2,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "3d-tokyo-station",
   "compatibility_date": "2026-06-20",
+  "routes": [
+    { "pattern": "3d-tokyo-station.redamoon.dev", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"

@@ -184,7 +184,3 @@ export const SHAFTS: Shaft[] = [
   { x: 0.5, z: 8.5, topY: 0, bottomY: -8.6 },
   { x: -8.5, z: 4, topY: -2.6, bottomY: -12 },
 ]
-
-export function lineById(id: string): RailLineData | undefined {
-  return LINES.find((l) => l.id === id)
-}

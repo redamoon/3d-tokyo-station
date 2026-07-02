@@ -3,8 +3,8 @@ import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import { easing } from 'maath'
 import { MeshStandardMaterial } from 'three'
-import { DISTRICTS, ROADS, type RoadData } from '../data/map'
-import { hasFocus, useExplorerStore } from '../store'
+import type { RoadData } from '../types'
+import { hasFocus, useExplorerStore, useStation } from '../store'
 
 const ROAD_OPACITY = 0.5
 const ROAD_EMISSIVE = 0.25
@@ -101,6 +101,7 @@ export function CityMap() {
   }, [roadMaterial, centerlineMaterial])
 
   const dimmed = useExplorerStore(hasFocus)
+  const station = useStation()
 
   useFrame((_, dt) => {
     easing.damp(roadMaterial, 'opacity', dimmed ? DIM_ROAD_OPACITY : ROAD_OPACITY, 0.25, dt)
@@ -129,7 +130,7 @@ export function CityMap() {
 
   return (
     <group>
-      {ROADS.map((road) => (
+      {station.roads.map((road) => (
         <Road
           key={road.id}
           road={road}
@@ -139,7 +140,7 @@ export function CityMap() {
         />
       ))}
 
-      {DISTRICTS.map((district) => (
+      {station.districts.map((district) => (
         <Html
           key={district.id}
           position={[district.position[0], 0.4, district.position[1]]}
