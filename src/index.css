@@ -1,0 +1,416 @@
+:root {
+  color-scheme: dark;
+  --panel-bg: rgba(13, 20, 38, 0.55);
+  --panel-border: rgba(140, 170, 255, 0.18);
+  --text: #dce6ff;
+  --text-dim: #7f8db0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: #070b16;
+  color: var(--text);
+  font-family: 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.app canvas {
+  display: block;
+}
+
+/* ---------- オーバーレイ共通 ---------- */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.panel {
+  pointer-events: auto;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  padding: 14px 18px;
+}
+
+/* ---------- タイトル ---------- */
+
+.title-panel {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+}
+
+.title-panel h1 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: 0.06em;
+}
+
+.title-panel .sub {
+  margin-top: 4px;
+  color: var(--text-dim);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+}
+
+/* ---------- 路線凡例 ---------- */
+
+.legend {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+}
+
+.legend-heading {
+  color: var(--text-dim);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  margin: 2px 8px 8px;
+}
+
+.legend-sub {
+  margin: 8px 8px 3px;
+  color: var(--text-dim);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    opacity 0.25s;
+}
+
+.legend-item:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.legend-item.active {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.legend-item.dimmed {
+  opacity: 0.35;
+}
+
+.chip {
+  flex: none;
+  width: 22px;
+  height: 6px;
+  border-radius: 3px;
+  transition: box-shadow 0.25s;
+}
+
+.pin {
+  margin-left: auto;
+  padding: 1px 6px;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  color: var(--text-dim);
+  font-size: 10px;
+}
+
+/* ---------- 階層インジケータ ---------- */
+
+.floors-rail {
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.floor-step {
+  pointer-events: auto;
+  padding: 3px 10px;
+  border: none;
+  border-left: 2px solid transparent;
+  border-radius: 0 6px 6px 0;
+  background: transparent;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background 0.15s,
+    text-shadow 0.2s;
+}
+
+.floor-step:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text);
+}
+
+.floor-step.active {
+  border-color: #6ea8ff;
+  color: #ffffff;
+  text-shadow: 0 0 10px rgba(110, 168, 255, 0.9);
+}
+
+.floor-step.focused {
+  background: rgba(110, 168, 255, 0.14);
+}
+
+/* ---------- 路線情報パネル ---------- */
+
+.info-panel {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  min-width: 230px;
+}
+
+.info-line {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.info-en {
+  margin-top: 2px;
+  color: var(--text-dim);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.info-floor {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--panel-border);
+  font-size: 13px;
+}
+
+.info-floor-line {
+  display: block;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.info-directions {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.info-note {
+  margin-top: 6px;
+  font-size: 10px;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+.info-hint {
+  color: var(--text-dim);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* ---------- 操作ヘルプ ---------- */
+
+.help {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 18px;
+  color: var(--text-dim);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- 3Dシーン内の階ラベル（drei Html） ---------- */
+
+.floor-label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+  transform: translateX(-100%);
+  transition: opacity 0.3s;
+}
+
+.floor-label.dimmed {
+  opacity: 0.2;
+}
+
+.floor-short {
+  color: #9fc4ff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 12px rgba(110, 168, 255, 0.6);
+}
+
+.floor-name {
+  color: var(--text-dim);
+  font-size: 10px;
+}
+
+.building-label {
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  text-shadow: 0 0 8px rgba(110, 168, 255, 0.4);
+  transition: opacity 0.3s;
+}
+
+.building-label.dimmed {
+  opacity: 0.15;
+}
+
+/* ---------- 地図レイヤーのラベル ---------- */
+
+.map-road-label,
+.district-label,
+.compass-label,
+.interior-label,
+.gate-label,
+.plaza-label {
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 0.3s;
+}
+
+.map-road-label {
+  color: #5a6f9e;
+  font-size: 9px;
+  letter-spacing: 0.25em;
+}
+
+.district-label {
+  color: #93a7d4;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-shadow: 0 0 10px rgba(110, 168, 255, 0.35);
+}
+
+.compass-label {
+  color: #6ea8ff;
+  font-size: 13px;
+  font-weight: 700;
+  text-shadow: 0 0 10px rgba(110, 168, 255, 0.8);
+}
+
+/* ---------- 地下内部構造のラベル ---------- */
+
+.interior-label {
+  color: #8ec6e8;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-shadow: 0 0 8px rgba(103, 168, 216, 0.5);
+}
+
+.gate-label {
+  color: #37e2d5;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-shadow: 0 0 8px rgba(55, 226, 213, 0.5);
+}
+
+.plaza-label {
+  color: #e8c890;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-shadow: 0 0 8px rgba(255, 217, 160, 0.45);
+}
+
+.station-label {
+  color: #c8dcff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.4em;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  text-shadow: 0 0 14px rgba(110, 168, 255, 0.8);
+  transition: opacity 0.3s;
+}
+
+.station-label.dimmed {
+  opacity: 0.15;
+}
+
+.map-road-label.dimmed,
+.district-label.dimmed,
+.compass-label.dimmed,
+.interior-label.dimmed,
+.gate-label.dimmed,
+.plaza-label.dimmed {
+  opacity: 0.12;
+}
+
+/* ---------- モバイル ---------- */
+
+@media (max-width: 700px) {
+  .title-panel h1 {
+    font-size: 16px;
+  }
+
+  .help,
+  .floors-rail {
+    display: none;
+  }
+
+  .legend {
+    max-width: 46vw;
+  }
+
+  .legend-item {
+    font-size: 11px;
+  }
+
+  .info-panel {
+    min-width: 0;
+    max-width: 44vw;
+  }
+}
