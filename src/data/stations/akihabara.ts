@@ -6,6 +6,9 @@ import type { StationData } from '../../types'
 // 山手線・京浜東北線が南北の下層高架（2F）、総武線が東西の上層高架（3F）で直交して跨ぐ2層高架構造。
 // 地下は日比谷線（B2・昭和通り直下）と、南側に都営新宿線 岩本町駅（B4・靖国通り直下）。
 // 路線のY座標は floor.y + 0.35、ホーム中心Yは floor.y + 0.18（size高さ0.28）。
+// ビル高さは実高比を圧縮したデフォルメだが、UDX(111m)などが総武線高架（実高約20m ≈ y4.2）より
+// 高いという上下関係は保持する。総武線3Fスラブ（x±12, z±2.5）を突き抜けないよう、
+// y4.2 を超えるビルは z±2.5 の帯を避けて配置する。
 
 export const AKIHABARA: StationData = {
   id: 'akihabara',
@@ -128,7 +131,7 @@ export const AKIHABARA: StationData = {
   ],
 
   plazas: [
-    { id: 'denkigai-plaza', name: '電気街口駅前広場', floorId: 'f1', position: [-4.5, 1.5], size: [3, 2.5] },
+    { id: 'denkigai-plaza', name: '電気街口駅前広場', floorId: 'f1', position: [-4.2, 1.2], size: [2.4, 2.2] },
     { id: 'showa-plaza', name: '昭和通り口広場', floorId: 'f1', position: [5, 0.5], size: [2.5, 2] },
   ],
 
@@ -167,27 +170,32 @@ export const AKIHABARA: StationData = {
   ],
 
   buildings: [
-    // ---------- ランドマーク ----------
-    { id: 'udx', name: '秋葉原UDX', position: [-4.5, -5], size: [4.2, 2.8, 3.4] },
-    { id: 'radio-kaikan', name: '秋葉原ラジオ会館', position: [-2.5, 3.5], size: [1.6, 1.4, 1.7] },
-    { id: 'yodobashi', name: 'ヨドバシAkiba', position: [4.5, 3.5], size: [3.2, 2.6, 2.6] },
-    { id: 'bic-camera', name: 'ビックカメラAKIBA', position: [-6.5, 0.5], size: [1.8, 1.8, 2] },
+    // ---------- ランドマーク（中央通りと線路の間: UDX・ラジオ会館） ----------
+    // UDX: 駅北西、中央通りの東・高架の西。111m でエリア最高層
+    { id: 'udx', name: '秋葉原UDX', position: [-4.3, -5], size: [2.2, 2.4, 7.2] },
+    // ラジオ会館: 電気街口の南側すぐ
+    { id: 'radio-kaikan', name: '秋葉原ラジオ会館', position: [-4.5, 3.4], size: [1.6, 1.4, 4.8] },
+    // ヨドバシAkiba: 駅東南、昭和通りの西
+    { id: 'yodobashi', name: 'ヨドバシAkiba', position: [5, 3.9], size: [3.0, 2.6, 5.4] },
+    // ビックカメラAKIBA: 中央通り沿い（西側）北寄り
+    { id: 'bic-camera', name: 'ビックカメラAKIBA', position: [-7.6, -3.6], size: [1.8, 1.8, 4.6] },
 
-    // ---------- 電気街側の無名ビル ----------
-    { id: 'denkigai-b1', position: [-8.5, -1.5], size: [1.3, 1.2, 1.4] },
-    { id: 'denkigai-b2', position: [-6.2, 2.5], size: [1.2, 1.2, 1.2] },
-    { id: 'denkigai-b3', position: [-8.2, 1.3], size: [1.2, 1.2, 1.3] },
+    // ---------- 電気街側（中央通りの西）の無名ビル ----------
+    { id: 'denkigai-b1', position: [-8.8, -1.2], size: [1.3, 1.2, 2.8] },
+    { id: 'denkigai-b2', position: [-7.8, 1.6], size: [1.2, 1.2, 3.4] },
+    { id: 'denkigai-b3', position: [-9.6, 0.8], size: [1.2, 1.2, 2.6] },
 
     // ---------- 昭和通り東側の無名ビル ----------
-    { id: 'showa-east-b1', position: [9.5, -2], size: [1.6, 1.6, 1.8] },
-    { id: 'showa-east-b2', position: [11, 2], size: [1.8, 1.8, 2] },
+    { id: 'showa-east-b1', position: [9.8, -3.4], size: [1.6, 1.6, 4.4] },
+    { id: 'showa-east-b2', position: [11, 2.8], size: [1.8, 1.8, 3.8] },
 
     // ---------- 神田側の無名ビル ----------
     { id: 'kanda-b1', position: [3, 12], size: [2, 2, 1.6] },
   ],
 
   roads: [
-    { id: 'chuo-dori', name: '中央通り', axis: 'ns', at: -4, from: -20, to: 20, width: 1.2 },
+    // 中央通りは実際には線路の約250m西。UDX・ラジオ会館を線路との間に挟めるよう x=-6 に置く
+    { id: 'chuo-dori', name: '中央通り', axis: 'ns', at: -6, from: -20, to: 20, width: 1.2 },
     { id: 'showa-dori', name: '昭和通り', axis: 'ns', at: 7, from: -20, to: 20, width: 1.4 },
     { id: 'kuramaebashi-dori', name: '蔵前橋通り', axis: 'ew', at: -8, from: -20, to: 20, width: 1.1 },
     { id: 'yasukuni-dori', name: '靖国通り', axis: 'ew', at: 8, from: -20, to: 20, width: 1.1 },
@@ -195,7 +203,7 @@ export const AKIHABARA: StationData = {
 
   districts: [
     { id: 'denkigai', name: '電気街', position: [-8, 3] },
-    { id: 'soto-kanda', name: '外神田', position: [-8, -4] },
+    { id: 'soto-kanda', name: '外神田', position: [-10, -5.5] },
     { id: 'iwamotocho', name: '岩本町', position: [4, 11] },
     { id: 'kanda-sakumacho', name: '神田佐久間町', position: [9, -3] },
   ],
