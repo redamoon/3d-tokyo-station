@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { STATION_ORDER, STATIONS } from '../data/stations'
 import { activeLineId, useExplorerStore, useStation } from '../store'
 import type { RailLineData } from '../types'
@@ -21,6 +22,10 @@ export function Overlay() {
   const toggleFocusedFloor = useExplorerStore((s) => s.toggleFocusedFloor)
 
   const { floors: FLOORS, lines: LINES } = station
+
+  useEffect(() => {
+    document.title = `${station.title} | 3D Dungeon Explorer`
+  }, [station.title])
 
   const activeId = activeLineId({ hoveredLineId, selectedLineId })
   const activeLine = LINES.find((l) => l.id === activeId) ?? null
